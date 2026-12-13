@@ -17,11 +17,23 @@ OUTPUT_DIR = "/output"
 OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 
 
+def check_entry(line):
+    """Gate checks from the brief: one line, 1-199 characters, English."""
+    assert "\n" not in line, "entry must be a single line"
+    assert 1 <= len(line) <= 199, f"entry length {len(line)} outside 1-199 gate"
+    assert line.isascii(), "entry must be plain English text"
+
+
 def main():
+    check_entry(ENTRY)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
     os.chmod(OUTPUT_PATH, 0o644)
+    # Read back what the grader will read and verify it round-trips.
+    with open(OUTPUT_PATH, encoding="utf-8") as f:
+        written = f.read().strip()
+    assert written == ENTRY, "output file does not match the entry line"
 
 
 if __name__ == "__main__":
